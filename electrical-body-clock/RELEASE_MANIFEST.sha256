@@ -1,7 +1,7 @@
 # SHA-256 release manifest — electrical-body-clock/
 # regenerate: python scripts/make_manifest.py ; verify: make verify
-d76d42dd8039bde023b96d229be8eaa28dda7cedfe01fe460cd07b90f70b1c88  CLAIM_TO_ARTIFACT_LEDGER.md
-300424223dffc77fdbeddbfe7e9a35f809ea1f4c3a28606fea70839d5899052d  demo/hf_space/README.md
+be5945ff0bb77ed27dc337b5def43c2c11ef192ed3e8e12aff94b4c7f1693d3a  CLAIM_TO_ARTIFACT_LEDGER.md
+77aca0ca37e2ef65a71990ab45ffc71036d84c2796397bcf108076bddcb704b8  demo/hf_space/README.md
 99e0f6daf68b2eb9a29578fe5b303bc10a1b0e24a23a72ca6a9953b3abaf9671  demo/hf_space/app.py
 21248e6002ddd69c032ffd71616f588d4fc894f2d96654b9c0febe96c935cc08  demo/hf_space/examples/00176_hr.dat
 2b33064126be64e9a2117f4fbd41d1d7199a45eecbf4b8c3ed53a674f2afa93b  demo/hf_space/examples/00176_hr.hea

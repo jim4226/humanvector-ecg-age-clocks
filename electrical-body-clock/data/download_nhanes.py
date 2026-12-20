@@ -3,8 +3,8 @@
 download_nhanes.py — fetch the NHANES 2005-2010 public-use modules and the
 NCHS Public-Use Linked Mortality File used by Act II of The Electrical Body Clock.
 
-No participant-level data are redistributed with this repository. This script
-downloads them locally, in accordance with the CDC/NCHS data-use terms:
+This script fetches the source modules locally under CDC/NCHS terms.
+See DATA_LICENSES.md for the public-use derived tables in the release.
   * NHANES public-use data: https://wwwn.cdc.gov/nchs/nhanes/
   * NCHS Public-Use Linked Mortality File (2019 release):
     https://www.cdc.gov/nchs/data-linkage/mortality-public.htm

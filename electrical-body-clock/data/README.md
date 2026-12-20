@@ -1,15 +1,18 @@
 # Data
 
-**No participant-level data are stored in this repository.** Both datasets are
-openly available under their own data-use agreements; the scripts here download
-and preprocess them into this directory (which is `.gitignore`d).
+The [data and license map](../../DATA_LICENSES.md) distinguishes aggregate
+outputs, public-use derived tables and the three attributed PTB-XL ECGs in
+the demo. AABC and EchoNext participant records are excluded. Run the
+commands below from `electrical-body-clock/` after setting up the
+[analysis environment](../environment.yml).
 
-## Act I — PTB-XL (PhysioNet)
-```bash
-python data/download_ptbxl.py        # -> data/ptbxl/
-```
-Downloads PTB-XL v1.0.3 (21,799 clinical 12-lead ECGs, 500 Hz, 10 s) from
-PhysioNet. See <https://physionet.org/content/ptb-xl/>.
+## Act I — PTB-XL
+
+[PTB-XL v1.0.3 on PhysioNet](https://physionet.org/content/ptb-xl/1.0.3/)
+provides the training waveforms. See the [training input requirements](../README.md#full-ecg-pipeline)
+before downloading data. The historical [download script](../src/extraction/download_ptbxl.py)
+uses a third-party mirror and a mounted `/data` directory for a separate
+full-strip pipeline. It does not prepare median-beat training arrays.
 
 - Citation: Wagner et al. (2020), *Sci Data* 7:154,
   <https://doi.org/10.1038/s41597-020-0495-6>
@@ -33,7 +36,7 @@ python src/nhanes/build_master.py    # -> data/nhanes/master.parquet
 ```
 
 ## Data-use terms
-Use of these data is governed by the PhysioNet Credentialed/Open Data Use
-Agreement (PTB-XL) and the NCHS public-use and linked-mortality terms (NHANES).
-By downloading you agree to those terms. Do **not** attempt to re-identify
-participants or redistribute participant-level records.
+PTB-XL v1.0.3 is released under CC BY 4.0. Follow the [source-specific
+terms and attribution requirements](../../DATA_LICENSES.md) for PTB-XL,
+NHANES and the linked mortality files. Do not attempt to re-identify
+participants.

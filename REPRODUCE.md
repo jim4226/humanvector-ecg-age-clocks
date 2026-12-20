@@ -14,8 +14,8 @@ Recommended environment:
 - internet access only for installing Python dependencies
 
 ```bash
-git clone https://github.com/jim4226/ClaudeScienceHackathon_2026.git
-cd ClaudeScienceHackathon_2026
+git clone https://github.com/jim4226/humanvector-ecg-age-clocks.git
+cd humanvector-ecg-age-clocks
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -55,7 +55,9 @@ versions used by the judged CPU smoke test are recorded separately in
 
 ## Compile the manuscripts
 
-Install [Tectonic](https://tectonic-typesetting.github.io/) and run:
+Use a separate checkout for this step because it overwrites the sealed
+PDFs. Install [Tectonic](https://tectonic-typesetting.github.io/) and run the
+build from the repository root.
 
 ```bash
 make paper
@@ -90,11 +92,11 @@ Never hand-edit a recorded digest.
 
 ## Full retraining
 
-Full retraining requires the original datasets and provider-specific access
-terms. See [DATA_LICENSES.md](DATA_LICENSES.md) and
-[electrical-body-clock/README.md](electrical-body-clock/README.md). Controlled
-AABC participant data and other restricted inputs are not included in this
-repository.
+The [training code](electrical-body-clock/README.md#full-ecg-pipeline) requires
+the original PTB-XL waveforms plus a separately prepared cohort manifest and
+median-beat arrays. The public verification steps above do not recreate those
+inputs or rerun the single locked mortality analysis. The [data map](DATA_LICENSES.md)
+lists access terms, redistributed public-use tables and excluded records.
 
 ## Windows
 

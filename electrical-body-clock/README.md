@@ -48,9 +48,11 @@ cardiac directions are uninformative.
 In the randomized ECGRDVQ crossover study, dofetilide displaced the ST-T clock
 relative to placebo and defined a covariance-scaled IKr direction. The direction
 was stable under participant bootstrapping. Its derivation remains exploratory
-after correction across the two screened perturbations (Holm-adjusted
-permutation p = 0.069). Quinidine provided within-cohort held-mechanism support;
-ranolazine and verapamil projected more weakly with confidence intervals spanning
+after correction across two screened perturbations. The manuscript reports
+Holm-adjusted p = 0.069. The [ledger](CLAIM_TO_ARTIFACT_LEDGER.md#dofetilide-permutation-results)
+documents a difference in the underlying raw p values between the paper and
+the protocol lock. Quinidine provided within-cohort support.
+Ranolazine and verapamil projected more weakly with confidence intervals spanning
 zero.
 
 Acute ischemia in STAFF III moved primarily along the shared coordinate and did
@@ -120,7 +122,9 @@ electrical-body-clock/
 
 ## Verify the released evidence
 
-Run from the repository root:
+Follow the [installation steps](../REPRODUCE.md) for the target you want.
+Run each command from the repository root. The paper build writes the PDFs
+in place, so use a separate copy to preserve the submitted bytes.
 
 ```bash
 make verify
@@ -134,22 +138,37 @@ or access a controlled outcome.
 
 ## Full ECG pipeline
 
-Full retraining requires the original datasets under their provider terms.
-Create the environment and stage data locally:
+The fresh-clone demo uses the released checkpoints. Retraining also requires
+[PTB-XL v1.0.3](https://physionet.org/content/ptb-xl/1.0.3/) and a separate
+preparation step. The repository does not include the prepared training set
+or an end-to-end staging script.
+
+The [median-beat trainer](src/training/train_clocks_medianbeat.py) expects the
+following inputs under `drive_staging/ptbxl/` relative to the working directory.
+
+| File | Required contents |
+|---|---|
+| `cohort_manifest.csv` | `ecg_id`, `age` and a patient-level `split` of `train`, `val` or `test`. The downstream [analysis](src/analysis/analyze_clocks.py) also needs sex, fold and disease-group columns. |
+| `windows/beats.h5` | One 12-lead median beat per ECG ID, channels first |
+| `windows/masks.h5` | Four masks per matching ECG ID, ordered P, PR, QRS and ST-T |
+
+The [extractor](src/extraction/subsystem_extractor.py) exposes
+`extract_record()` for one WFDB record at a time. It returns the beat with
+channels **last** and does not write these files. The older
+[full-strip pipeline](src/extraction/extract_all.py) produces different arrays.
+
+Once those inputs are staged, run the following from the repository root.
 
 ```bash
 conda env create -f electrical-body-clock/environment.yml
 conda activate electrical-body-clock
-
-python electrical-body-clock/src/extraction/download_ptbxl.py
-python electrical-body-clock/src/extraction/subsystem_extractor.py
 python electrical-body-clock/src/training/train_clocks_medianbeat.py
 python electrical-body-clock/src/analysis/analyze_clocks.py
 ```
 
-The median-beat 1D-CNN pipeline is canonical. A superseded full-strip training
-script remains for historical reference and must not be mistaken for the frozen
-demo checkpoints.
+These steps cover the PTB-XL clocks and their analysis. The locked mortality
+test used separate CODE-15% records and outcome inputs. The repository
+includes the [result and protocol record](results/act1_ecg/reveal/) for review.
 
 ## Supporting analyses
 

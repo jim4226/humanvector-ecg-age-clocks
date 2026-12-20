@@ -1,10 +1,11 @@
 # ============================================================================
-# ClaudeScienceHackathon_2026 root .gitignore
+# humanvector-ecg-age-clocks root .gitignore
 # Global protections layered on top of each entry's own .gitignore.
 # ============================================================================
 
 # --- Source data: never commit unless already tracked as an explicitly licensed demo asset ---
 **/data/ptbxl/
+**/drive_staging/ptbxl/
 **/data/nhanes/
 **/work/
 *.dat

@@ -13,7 +13,7 @@ Perturbations Reveal Hidden Directions in ECG Biological Age*
 
 Use this as the required judging link:
 
-**https://github.com/jim4226/ClaudeScienceHackathon_2026**
+**https://github.com/jim4226/humanvector-ecg-age-clocks**
 
 The repository must be publicly visible, or access must be granted to every
 judge, before the submission deadline.

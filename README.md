@@ -1,117 +1,129 @@
 # HumanVector: From Clocks to Coordinates
 
-[![CI](https://github.com/jim4226/ClaudeScienceHackathon_2026/actions/workflows/ci.yml/badge.svg)](https://github.com/jim4226/ClaudeScienceHackathon_2026/actions/workflows/ci.yml)
+[![CI](https://github.com/jim4226/humanvector-ecg-age-clocks/actions/workflows/ci.yml/badge.svg)](https://github.com/jim4226/humanvector-ecg-age-clocks/actions/workflows/ci.yml)
 [![Paper: 54 pages](https://img.shields.io/badge/paper-54%20pages-8b1e3f)](electrical-body-clock/paper/from_clocks_to_coordinates_full.pdf)
 [![License: MIT](https://img.shields.io/badge/code-MIT-2f6f66)](LICENSE)
 
-HumanVector trains four separate ECG age clocks, one for each phase of the
-heartbeat (P, AV, QRS, ST-T), and reads their outputs as a point in a small state
-space instead of a single "heart age". This repository holds the paper, the code,
-the frozen model checkpoints, the aggregate results, and scripts that verify the
-released evidence from a fresh clone.
+Can disagreement among four ECG age estimates help predict mortality? HumanVector
+uses PTB-XL to train a separate convolutional model for each phase of a heartbeat
+(P, AV, QRS and ST-T), then tests disagreement in a separate cohort.
 
-**[Paper (PDF, 54 pages)](electrical-body-clock/paper/from_clocks_to_coordinates_full.pdf)** ·
-**[Interactive Atlas](https://jim4226.github.io/)** ·
-**[Presentation mode](https://jim4226.github.io/?present=1)** ·
-**[Claim-to-artifact ledger](electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md)**
+**[The prespecified mortality test was null.](electrical-body-clock/results/act1_ecg/reveal/CODE_CONFIRMATORY_RESULT.md)**
+In 74,715 CODE-15% cases (2,583 deaths), disagreement added no
+detectable information beyond age, sex, the shared signal and a whole-ECG clock
+(HR 1.010 per SD, 95% CI 0.983–1.039, likelihood-ratio p = 0.478).
 
-![Perturbation compass: bootstrap direction spread for the IKr-blocker and ischemia perturbations, and treatment-arm projections on the frozen IKr direction](electrical-body-clock/demo/hf_space/figures/fig_perturbation_compass.png)
+The drug analysis was exploratory. The Atlas draws on **independent cohorts**
+for different modalities. Its views do not describe a single person. This work
+is for research only.
 
-*Left: the frozen IKr direction (blue) is stable under bootstrap; acute ischemia
-(orange) is diffuse. Top right: drug-arm projections on that frozen direction.
-Bottom right: the unsigned radius keeps magnitude, the signed projection keeps one direction.*
+[Submission paper (54 pages)](electrical-body-clock/paper/from_clocks_to_coordinates_full.pdf) ·
+[Code](electrical-body-clock/src/) ·
+[Claim-to-artifact ledger](electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md) ·
+[Interactive Atlas](https://jim4226.github.io/) ·
+[Guided presentation](https://jim4226.github.io/?present=1)
 
-Made by Jaron Mohammed for the Built with Claude: Life Sciences 2026 hackathon (Researcher track).
-Research demonstration only; not a clinical device.
+Jaron Mohammed designed the study, developed the software, analyzed the data
+and wrote the [hackathon submission](SUBMISSION.md).
+[Claude assisted](CLAUDE_SCIENCE_METHODS.md) with hypotheses, implementation,
+analysis and review. Mohammed was responsible for data access and final claims.
 
 ## Quickstart
 
-Needs Python 3.11 or newer (CI uses 3.11; the steps below were also run on 3.13) and GNU Make.
-No restricted data and no GPU are needed.
+Use Python 3.11 (CI) or 3.12 and GNU Make on Linux or WSL. This checks the
+frozen scorer, protocol, ledger files and release manifests on CPU. It needs
+no restricted data and does not rerun the mortality analysis.
 
 ```bash
-git clone https://github.com/jim4226/ClaudeScienceHackathon_2026.git
-cd ClaudeScienceHackathon_2026
+git clone https://github.com/jim4226/humanvector-ecg-age-clocks.git
+cd humanvector-ecg-age-clocks
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-
-# 1. Verify the released evidence (frozen scorer, ledger files, SHA-256 manifests)
 python -m pip install "numpy>=1.26,<3" "scipy>=1.11"
-make verify            # last line: VERIFY RESULT: ALL PASS
-
-# 2. Run the frozen ECG clocks on the three bundled PTB-XL example records (CPU)
-python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r electrical-body-clock/demo/hf_space/requirements.txt
-make demo-smoke        # last line: DEMO SMOKE: ALL PASS
+make verify
 ```
 
-On a fresh Linux machine both steps together took about one minute, most of it
-package downloads.
+Expect `VERIFY RESULT: ALL PASS`. To check the primary estimate directly, compare
+`primary.D4` in the [released results](electrical-body-clock/results/act1_ecg/reveal/reveal_result.json)
+with the first row of the [ledger](electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md).
+See [REPRODUCE.md](REPRODUCE.md) for the full verification procedure.
 
-To open the demo in a browser:
+## Run the ECG demo locally
+
+In the same environment, score the [three licensed PTB-XL examples](electrical-body-clock/demo/hf_space/examples/ATTRIBUTION.md)
+with the four phase clocks and whole-ECG model. All five checkpoints are frozen.
 
 ```bash
-python electrical-body-clock/demo/hf_space/app.py   # then open http://127.0.0.1:7860
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r electrical-body-clock/demo/hf_space/requirements.txt
+make demo-smoke
+python electrical-body-clock/demo/hf_space/app.py
 ```
 
-The app scores one of the three bundled PTB-XL ECGs, a synthetic trace, or a
-12-lead file you upload. The five clock checkpoints and every standardization
-constant are frozen; nothing is refit at runtime.
+After the smoke test passes, the last command starts the local app at `http://127.0.0.1:7860`.
+Choose a bundled example or the synthetic illustration. Keep private or restricted
+records out of the demo.
 
 ## Tests
 
-| Command | What it checks | Result on a fresh clone |
+| Command | What it checks | Expected output or requirement |
 |---|---|---|
-| `make verify` | Frozen IKr scorer against its fixture, protocol-lock hash, every file the ledger cites, both SHA-256 manifests | `VERIFY RESULT: ALL PASS` (root manifest: 27 files) |
+| `make verify` | Frozen IKr scorer against its fixture, protocol-lock hash, every file the ledger cites, both SHA-256 manifests | `VERIFY RESULT: ALL PASS` (27 files in the root manifest) |
 | `make demo-smoke` | Scores the 3 bundled ECGs, synthetic path, upload validation, Gradio app build | `DEMO SMOKE: ALL PASS` (11 checks) |
 | `cd skeletome/claude_science_package && python -m pytest -q tests` (after `pip install pandas pytest`) | Genomic-screen positive controls survive the mock pipeline, no downloads | 11 passed |
 | `make paper` | Recompiles the three manuscripts with [Tectonic](https://tectonic-typesetting.github.io/) | Needs Tectonic installed |
 
-CI (`.github/workflows/ci.yml`) runs `make verify` and `make demo-smoke` on pushes to
+[CI](.github/workflows/ci.yml) runs `make verify` and `make demo-smoke` on pushes to
 `main`, pull requests into `main`, and manual dispatch.
 
-## What needs data that is not in this repo
+## Data and reproducibility limits
 
-Everything above runs on committed files. Retraining the clocks or re-running
-the cohort analyses needs the original datasets under their own access terms:
-PTB-XL, CODE-15%, Chapman-Shaoxing/Ningbo, ECGRDVQ and STAFF III (open, on
-PhysioNet or Zenodo), NHANES (public use), and AABC/HCP-Aging and EchoNext
-(controlled access; no participant-level data from these are included). The
-retraining steps are in [electrical-body-clock/README.md](electrical-body-clock/README.md),
-and the source-by-source map is in [DATA_LICENSES.md](DATA_LICENSES.md).
+The release includes aggregate results, selected public-use derived tables,
+three attributed ECGs and frozen weights. Full retraining requires the
+original PTB-XL data and separately prepared [training inputs](electrical-body-clock/README.md#full-ecg-pipeline).
+The CODE-15% outcome rows and controlled AABC and EchoNext records are absent.
+See the [dataset and license map](DATA_LICENSES.md) for access terms and provenance.
 
 ## The result in brief
 
 The four phase clocks give a standardized vector `z = [P, AV, QRS, ST-T]`, read
-three ways: **A**, how much the clocks move together; **D**, how much they
-disagree (an unsigned radius); and **S**, a signed direction learned from a
-controlled drug perturbation.
+three ways. **A** measures how much the clocks move together. **D** measures
+how much they disagree, regardless of direction. **S** projects the signal
+onto a direction estimated from a controlled drug experiment.
 
 | Test | Result | Role |
 |---|---|---|
-| CODE-15 mortality, n = 74,715, 2,583 deaths | D null: HR 1.010 per SD, 95% CI 0.983 to 1.039, LRT p = 0.48 | Single prespecified confirmatory test |
-| Dofetilide vs placebo, randomized crossover | Stable IKr-aligned direction; Holm-adjusted permutation p = 0.069 | Exploratory direction derivation |
-| Quinidine | Positive projection on the frozen direction, mean +0.84 | Within-cohort support |
-| Chapman-Shaoxing/Ningbo, n = 44,550 | Fully adjusted OR 1.225 per SD, 95% CI 1.10 to 1.364; marginal OR 1.00 | External test; association appears only after adjustment |
+| [CODE-15% mortality](electrical-body-clock/results/act1_ecg/reveal/reveal_result.json), n = 74,715, 2,583 deaths | Null for D (HR 1.010 per SD, 95% CI 0.983 to 1.039, LRT p = 0.478) | Single prespecified confirmatory test |
+| [Dofetilide vs placebo](electrical-body-clock/results/act1_ecg/perturbation/PERTURBATION_TRANSPORT_LOCK.json), randomized crossover | Stable IKr-aligned direction in 22 participants. See [permutation results](electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md#dofetilide-permutation-results) for a reporting difference | Exploratory direction derivation |
+| Quinidine | Positive projection on the frozen direction, mean +0.835 | Within-cohort support |
+| [Chapman-Shaoxing/Ningbo QT extension](electrical-body-clock/results/act1_ecg/external_validation/chapman_phenotype_test.csv), n = 44,550 | Fully adjusted OR 1.225 per SD, 95% CI 1.10 to 1.364. Marginal OR 1.00 | External association appears only after adjustment |
 
-The prespecified mortality test was null. The project's claim is narrower: an
-unsigned disagreement radius can discard direction, and a controlled
-perturbation can recover a frozen direction that carries information.
+The drug study asks whether the *direction* of a shift matters. The external
+QT association depends on adjustment and may be model-specific. Neither
+analysis changes the mortality result.
 
-Supporting analyses at other scales (each a separate cohort, not confirmation of
-the ECG result):
+![Bootstrap spread of the IKr and ischemia directions, drug-arm projections and signed versus unsigned movement](electrical-body-clock/demo/hf_space/figures/fig_perturbation_compass.png)
+
+*The IKr direction (blue) was stable across bootstrap samples. Acute ischemia
+(orange) was diffuse and failed the stability criterion. The right panels show
+drug projections and how an unsigned distance can hide the direction of a shift.*
+
+### Supporting analyses
+
+These studies ask related questions at other scales. They use independent
+reference records across modalities and do not confirm the ECG result.
 
 | Scale | Dataset | Finding | Status |
 |---|---|---|---|
-| Blood systems | NHANES, six organ-system clocks | Shared and disagreement summaries mortality-associated | Secondary |
-| Brain, multimodal | AABC/HCP-Aging | Four held-out age clocks viable; prespecified disagreement-to-walk-change test null | Controlled-access boundary test |
-| Brain, open T1 | MPI LEMON, 220 scans | Older group had greater cross-view dispersion; positive in all 5,000 balanced resamples | Open-data sensitivity |
+| Blood systems | NHANES, six organ-system clocks | Shared movement and disagreement were associated with mortality | Secondary |
+| Brain, multimodal | AABC/HCP-Aging | Four age clocks evaluated on held-out data. Prespecified gait-change test null | Controlled-access boundary test |
+| Brain, open T1 | MPI LEMON, 220 scans | Older group had greater cross-view dispersion in all 5,000 balanced resamples. Within-group scaling reversed the contrast | Open-data sensitivity |
 | Anatomy | TotalSegmentator CT, n = 1,227 | Cross-validated MAE 8.56 years | Exploratory |
 | Structure-function | NHANES DXA and accelerometry | Prespecified test not significant | Exploratory |
 | Genomics | 1,955 substitutions in 312 human accelerated regions | No enrichment near skeletal GWAS loci, p = 0.24 | Hypothesis screen |
 
-Every number above is mapped to a committed file in the
+Trace the reported estimates to their source files in the
 [claim-to-artifact ledger](electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md).
 
 ## Repository layout
@@ -140,17 +152,14 @@ Every number above is mapped to a committed file in the
 - Hackathon submission, released 2026-07-13. The canonical paper is
   `electrical-body-clock/paper/from_clocks_to_coordinates_full.pdf`
   (SHA-256 `c1cb1807f852be288d89966abba1676179622403559cf094482206f1edc77bc0`).
-  The other PDFs in `paper/` are a condensed brief and an earlier manuscript.
-- The confirmatory mortality test is null; the direction result is exploratory;
-  the external transport result is conditional on adjustment.
+  The other PDFs in `electrical-body-clock/paper/` are a condensed brief and an earlier manuscript.
+- The [provenance record](HACKATHON_PROVENANCE.md) identifies the original
+  manuscript, source and release checksums.
 - After changing any released file, run `make manifest` then `make verify`.
 
-## More
+## Citation and license
 
-- [REPRODUCE.md](REPRODUCE.md): environment details and expected outputs
-- [electrical-body-clock/README.md](electrical-body-clock/README.md): the ECG study and full retraining
-- [CLAUDE_SCIENCE_METHODS.md](CLAUDE_SCIENCE_METHODS.md): how Claude was used
-- [CITATION.cff](CITATION.cff): citation metadata
-
-Code is under the [MIT License](LICENSE). Data and third-party assets keep their
-original terms; see [NOTICE.md](NOTICE.md) and [DATA_LICENSES.md](DATA_LICENSES.md).
+Use [CITATION.cff](CITATION.cff) to cite Jaron Mohammed’s 2026 submission
+*From Clocks to Coordinates*. The [MIT License](LICENSE) covers the code.
+Cite the original datasets separately under their [source terms](DATA_LICENSES.md)
+and see the [third-party notice](NOTICE.md).

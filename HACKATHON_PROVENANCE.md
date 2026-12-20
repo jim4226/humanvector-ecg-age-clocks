@@ -23,6 +23,11 @@ The six-page judge brief and earlier manuscript remain in `paper/` for
 historical transparency. When they differ, the canonical 54-page paper and its
 claim-to-artifact ledger govern the submission.
 
+The [current repository](https://github.com/jim4226/humanvector-ecg-age-clocks)
+has a new name. The submitted PDFs, matching TeX sources and original QR image
+retain the historical repository reference to preserve the submitted artifacts.
+Use the current URL when cloning or citing the software.
+
 ## Public versus controlled artifacts
 
 - Public code, aggregate outputs, disclosed derived open-data tables, selected
