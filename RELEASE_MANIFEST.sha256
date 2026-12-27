@@ -2,7 +2,7 @@
 # seals manuscript .tex/.bib, Skeletome result tables + scorer,
 # root release docs, the build recipe, and the per-arm manifest.
 # regenerate: python scripts/make_root_manifest.py ; verify: make verify-root
-4b2a3de5e53a0351b5ca9dd7c32e0e0ad4d9dd0103b66456edbf7f7c30d2c266  .gitattributes
+5b60b5e055adfd9d875faa7f6c1ccc2e27dc549566a7863c85d9c7c9967892d6  .gitattributes
 893f5bbf9226093e61fce6f83cd7f0e48a85692095fc512afcecaa39dff90256  CITATION.cff
 b734683f978de004ad68b04ef212eaf718064e6a9ff3a9f97acbf09a991ad676  CLAUDE_SCIENCE_METHODS.md
 359084ed74909dd9d884c3bb0c16297a0407b35d012c6ab8787c2067c2944e16  DATA_LICENSES.md

@@ -16,6 +16,11 @@
 *.sha256 text eol=lf
 Makefile text eol=lf
 
+# These files are also verified byte for byte in the release manifests.
+.gitattributes text eol=lf
+LICENSE text eol=lf
+*.hea text eol=lf
+
 *.pdf binary
 *.png binary
 *.jpg binary
