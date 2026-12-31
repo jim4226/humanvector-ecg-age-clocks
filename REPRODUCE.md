@@ -14,7 +14,7 @@ Recommended environment:
 - internet access only for installing Python dependencies
 
 ```bash
-git clone https://github.com/jim4226/humanvector-ecg-age-clocks.git
+git clone -b feat/verify-ecg-inference https://github.com/jim4226/humanvector-ecg-age-clocks.git
 cd humanvector-ecg-age-clocks
 
 python3 -m venv .venv
@@ -25,18 +25,34 @@ python -m pip install "numpy>=1.26,<3" "scipy>=1.11"
 make verify
 ```
 
-Expected final line:
+A successful run ends with `VERIFY RESULT: ALL PASS` and covers five checks.
 
-```text
-VERIFY RESULT: ALL PASS
-```
+1. The frozen IKr scorer and deterministic fixture
+2. The protocol lock hash and stored geometry identities
+3. Every released result file referenced by the claim-to-artifact ledger
+4. The arm-level and repository-level SHA-256 manifests
+5. The arithmetic and decision rule for the prespecified D4 mortality analysis
 
-`make verify` checks:
+### Check D4 with only Python
 
-1. the frozen IKr scorer and deterministic fixture;
-2. the protocol-lock self-hash and stored geometry identities;
-3. every released result file referenced by the claim-to-artifact ledger;
-4. the arm-level and repository-level SHA-256 manifests.
+Run `python3 scripts/audit_ecg.py --json` or `make verify-ecg` from the repository
+root. Both use only the standard library. The Make target also runs mutation
+tests. To check copies of the three JSON files, pass `--reveal <directory>` to
+the script. The script reads the public release and never edits it.
+
+The [audit](scripts/audit_ecg.py) reimplements the complete-fit decision from
+[RC2.3](electrical-body-clock/results/act1_ecg/reveal/reveal_final_cox_RC2_3.py).
+It recovers the likelihood-ratio p-value from the reported one-degree-of-freedom
+chi-square statistic. Separately it reconstructs the Wald standard error from
+the 95% interval on the log scale and checks its two-sided p-value. Only the
+primary likelihood-ratio test and hazard ratio determine association success.
+If that test succeeds, a refitted concordance-change interval reaching zero
+or below selects the mixed branch. Any incomplete fit requires manual review.
+
+The script checks the denominators, rounded claims and concordance changes
+against the three aggregate files. A failed check exits nonzero. Passing
+shows internal consistency. Repeating the original model fits would still
+require controlled access to participant records.
 
 ## Demo smoke test
 

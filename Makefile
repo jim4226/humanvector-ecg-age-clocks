@@ -4,6 +4,7 @@
 # frozen, released artifacts and build the papers; they do NOT retrain the clocks
 # (training needs the staged PTB-XL windows — see electrical-body-clock/README.md).
 #
+#   make verify-ecg   # audit D4 from the released aggregate JSON (stdlib only)
 #   make verify       # check frozen scorer, ledger files, SHA-256 manifest
 #   make demo-smoke   # headless end-to-end test of the live demo (no server)
 #   make paper        # compile all three manuscripts with tectonic
@@ -15,7 +16,7 @@ TECTONIC ?= tectonic
 ARM := electrical-body-clock
 PAPER := $(ARM)/paper
 
-.PHONY: all verify verify-root demo-smoke paper manifest clean help
+.PHONY: all verify verify-root verify-ecg demo-smoke paper manifest clean help
 
 help:
 	@grep -E '^\t?#|^[a-zA-Z_-]+:' $(MAKEFILE_LIST) | sed 's/^/  /'
@@ -23,8 +24,12 @@ help:
 all: verify demo-smoke paper
 
 # ---------------------------------------------------------------- verify
-verify: verify-root
+verify: verify-root verify-ecg
 	$(PYTHON) $(ARM)/scripts/verify_release.py
+
+verify-ecg:
+	$(PYTHON) -m unittest discover -s scripts -p test_audit_ecg.py
+	$(PYTHON) scripts/audit_ecg.py
 
 # verify the ROOT manifest (manuscript .tex/.bib, Skeletome tables + scorer,
 # root docs, build recipe, and the per-arm manifest itself)

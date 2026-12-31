@@ -17,6 +17,7 @@ The drug analysis was exploratory. The Atlas draws on **independent cohorts**
 for different modalities. Its views do not describe a single person. This work
 is for research only.
 
+[Explore the four ECG clocks](https://jim4226.github.io/jim4226/humanvector/) ·
 [Submission paper (54 pages)](electrical-body-clock/paper/from_clocks_to_coordinates_full.pdf) ·
 [Code](electrical-body-clock/src/) ·
 [Claim-to-artifact ledger](electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md) ·
@@ -28,6 +29,27 @@ and wrote the [hackathon submission](SUBMISSION.md).
 [Claude assisted](CLAUDE_SCIENCE_METHODS.md) with hypotheses, implementation,
 analysis and review. Mohammed was responsible for data access and final claims.
 
+## Check the mortality result in one command
+
+From the repository root, use Python 3.11 or newer. No packages, model
+weights or patient records are needed for this [arithmetic audit](scripts/audit_ecg.py).
+
+```sh
+python3 scripts/audit_ecg.py
+```
+
+The locked rule required both a hazard ratio above 1 and a likelihood-ratio
+p-value below 0.05 in the primary cohort. The ratio was 1.0103 and the
+recomputed p-value was 0.4780. Only 74,715 of 75,063 eligible cases entered
+the fit. The robustness analysis cannot change that decision.
+
+The command checks the [released aggregates](electrical-body-clock/results/act1_ecg/reveal/)
+against the claims ledger and reveal log. It reports the change in
+concordance separately for refitted (+0.00007808) and frozen (+0.00015879)
+coefficients. Add `--json` for machine-readable values. These checks cannot
+verify the original records or independently reproduce the fitted models.
+OpenAI Codex assisted with this post-release audit and its tests.
+
 ## Quickstart
 
 Use Python 3.11 (CI) or 3.12 and GNU Make on Linux or WSL. This checks the
@@ -35,7 +57,7 @@ frozen scorer, protocol, ledger files and release manifests on CPU. It needs
 no restricted data and does not rerun the mortality analysis.
 
 ```bash
-git clone https://github.com/jim4226/humanvector-ecg-age-clocks.git
+git clone -b feat/verify-ecg-inference https://github.com/jim4226/humanvector-ecg-age-clocks.git
 cd humanvector-ecg-age-clocks
 python3 -m venv .venv
 source .venv/bin/activate
@@ -69,7 +91,8 @@ records out of the demo.
 
 | Command | What it checks | Expected output or requirement |
 |---|---|---|
-| `make verify` | Frozen IKr scorer against its fixture, protocol-lock hash, every file the ledger cites, both SHA-256 manifests | `VERIFY RESULT: ALL PASS` (27 files in the root manifest) |
+| `make verify-ecg` | D4 arithmetic, study decision and aggregate consistency tests | `[PASS] D4 decision = null` |
+| `make verify` | D4 audit, frozen IKr scorer against its fixture, protocol-lock hash, every file the ledger cites, both SHA-256 manifests | `VERIFY RESULT: ALL PASS` (29 files in the root manifest) |
 | `make demo-smoke` | Scores the 3 bundled ECGs, synthetic path, upload validation, Gradio app build | `DEMO SMOKE: ALL PASS` (11 checks) |
 | `cd skeletome/claude_science_package && python -m pytest -q tests` (after `pip install pandas pytest`) | Genomic-screen positive controls survive the mock pipeline, no downloads | 11 passed |
 | `make paper` | Recompiles the three manuscripts with [Tectonic](https://tectonic-typesetting.github.io/) | Needs Tectonic installed |

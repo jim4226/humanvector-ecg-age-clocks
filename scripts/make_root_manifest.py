@@ -9,7 +9,7 @@ that arm or that a reviewer specifically expects sealed at the top level:
   * both manuscript sources (.tex) + bibliographies (.bib) + the toolchain note,
   * the Skeletome real-pipeline result tables + the Borzoi scorer,
   * the root release docs (README, LICENSE, CITATION, DATA_LICENSES),
-  * the build recipe (Makefile), and
+  * the build recipe (Makefile), D4 arithmetic audit and tests, and
   * the per-arm manifest file itself (so the root seal covers the arm seal).
 
 Verify byte-for-byte with `make verify-root` (or `sha256sum -c` on the file).
@@ -34,6 +34,8 @@ FILES = [
     "HACKATHON_PROVENANCE.md",
     "CLAUDE_SCIENCE_METHODS.md",
     "Makefile",
+    "scripts/audit_ecg.py",
+    "scripts/test_audit_ecg.py",
     # manuscript source + bibliography + toolchain
     "electrical-body-clock/paper/from_clocks_to_coordinates_full.tex",
     "electrical-body-clock/paper/clocks_to_coordinates.tex",
@@ -71,7 +73,7 @@ def main() -> None:
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("# SHA-256 ROOT release manifest — repository-relative paths\n")
         fh.write("# seals manuscript .tex/.bib, Skeletome result tables + scorer,\n")
-        fh.write("# root release docs, the build recipe, and the per-arm manifest.\n")
+        fh.write("# root docs, build recipe, D4 audit and tests, and the per-arm manifest.\n")
         fh.write("# regenerate: python scripts/make_root_manifest.py ; verify: make verify-root\n")
         fh.write("\n".join(rows) + "\n")
     print(f"wrote {out} ({len(rows)} files)")
